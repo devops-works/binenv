@@ -530,7 +530,6 @@ func (a *App) uninstall(dist, version string) error {
 func (a *App) Local(specs ...string) error {
 	var (
 		mode     os.FileMode = 0640
-		matched              = false
 		errored              = false
 		lines    []string
 		newlines []string
@@ -565,6 +564,7 @@ func (a *App) Local(specs ...string) error {
 	for i := 0; i < len(specs); i += 2 {
 		distribution := specs[i]
 		version := specs[i+1]
+		matched := false
 
 		versions := a.GetInstalledVersionsFor(distribution)
 
