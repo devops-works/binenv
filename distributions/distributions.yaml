@@ -475,6 +475,31 @@ sources:
     install:
       type: direct
 
+  carbium:
+    description: Command line for Carbium's Solana RPC, DAS, swap quotes, DCA and token API
+    url: https://github.com/carbium-sh/carbium-js
+    map:
+      amd64: x64
+    list:
+      type: github-releases
+      url: https://api.github.com/repos/carbium-sh/carbium-js/releases
+      prefix: "cli-"
+    fetch:
+      url: https://github.com/carbium-sh/carbium-js/releases/download/cli-v{{ .Version }}/carbium-{{ .OS }}-{{ .Arch }}
+    install:
+      type: direct
+      binaries:
+        - carbium
+    supported_platforms:
+      - os: linux
+        arch: amd64
+      - os: linux
+        arch: arm64
+      - os: darwin
+        arch: amd64
+      - os: darwin
+        arch: arm64
+
   changie:
     description: >
       Automated changelog tool for preparing releases with lots of
