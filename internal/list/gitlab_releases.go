@@ -25,6 +25,8 @@ var (
 
 	// GitlabLowRateLimit is the low boundary for rate limits
 	GitlabLowRateLimit = 4
+
+	gitlabNextPageRe = regexp.MustCompile(`[?&]page=(\d+)[^>]*>;\s*rel="next"`)
 )
 
 type glReleaseResponse []struct {
@@ -147,20 +149,29 @@ func (g GitlabRelease) doGet(ctx context.Context, page int) ([]string, int, erro
 		}
 	}
 
-	if len(resp.Header["Link"]) > 0 && strings.Contains(resp.Header["Link"][0], "rel=\"next\"") {
-		re := regexp.MustCompile(`page=(\d*)>; rel="next"`)
-		match := re.FindStringSubmatch(resp.Header["Link"][0])
-		next, err = strconv.Atoi(match[1])
-
-		if err != nil {
-			return nil, 0, err
-		}
-	}
+	next = gitlabNextPage(resp.Header.Get("Link"))
 
 	if isGitlabRateLimitClose(resp) {
 		return versions, next, handleGitlabRatelimit(resp)
 	}
 	return versions, next, nil
+}
+
+// gitlabNextPage returns the page number of the rel="next" link found in a
+// Link header, or 0 when there is none.
+// Gitlab sorts query parameters, so page is followed by per_page and sort:
+// <https://gitlab.com/api/v4/projects/1/releases?id=1&page=2&per_page=20&sort=desc>; rel="next"
+func gitlabNextPage(link string) int {
+	match := gitlabNextPageRe.FindStringSubmatch(link)
+	if match == nil {
+		return 0
+	}
+
+	next, err := strconv.Atoi(match[1])
+	if err != nil {
+		return 0
+	}
+	return next
 }
 
 func gitlabRateLimit(resp *http.Response) int {

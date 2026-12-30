@@ -1547,16 +1547,16 @@ sources:
 
   glab:
     description: An open-source GitLab command line tool
-    url: https://github.com/profclems/glab/
+    url: https://gitlab.com/gitlab-org/cli/
     map:
-      amd64: x86_64
-      darwin: macOS
-      linux: Linux
+      arm: armv6
     list:
-      type: github-releases
-      url: https://api.github.com/repos/profclems/glab/releases
+      type: gitlab-releases
+      url: https://gitlab.com/api/v4/projects/34675721/releases
+      # archives were named differently before 1.47.0 (Linux_x86_64, macOS_arm64)
+      exclude: '^v(0|1\.([0-9]|[1-3][0-9]|4[0-6]))\.'
     fetch:
-      url: https://github.com/profclems/glab/releases/download/v{{ .Version }}/glab_{{ .Version }}_{{ .OS }}_{{ .Arch }}.tar.gz
+      url: https://gitlab.com/api/v4/projects/34675721/packages/generic/glab/{{ .Version }}/glab_{{ .Version }}_{{ .OS }}_{{ .Arch }}.tar.gz
     install:
       type: tgz
       binaries:
